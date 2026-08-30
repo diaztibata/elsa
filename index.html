@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>AETHERIA — Universo Cósmico Audio-Visual & Sintetizador Generativo</title>
+  <meta name="description" content="Simulación interactiva de física de partículas cósmicas de alta fidelidad con sintetizador generativo espacial en tiempo real, agujeros negros, colisión de galaxias y renderizado de nebulosas.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Canvas Universe -->
+  <div id="canvas-container">
+    <canvas id="bg-canvas"></canvas>
+    <canvas id="universe-canvas"></canvas>
+    <canvas id="fx-canvas"></canvas>
+  </div>
+
+  <!-- Custom Cursor Glow -->
+  <div id="cursor-glow" class="cursor-glow"></div>
+  <div id="cursor-dot" class="cursor-dot"></div>
+
+  <!-- Glassmorphic HUD Header -->
+  <header class="hud-header glass-card" id="hud-header">
+    <div class="brand-section">
+      <div class="logo-orb">
+        <div class="orb-core"></div>
+        <div class="orb-ring"></div>
+      </div>
+      <div>
+        <h1 class="logo-title">AETHERIA <span class="badge-tag">V 2.5</span></h1>
+        <p class="logo-subtitle">COSMIC HARMONICS & PARTICLE MULTIVERSE</p>
+      </div>
+    </div>
+
+    <!-- Live Audio Spectrum in HUD Header -->
+    <div class="audio-viz-hud">
+      <canvas id="audio-viz-canvas" width="160" height="34"></canvas>
+      <div class="audio-status">
+        <span class="status-dot active" id="audio-indicator"></span>
+        <span id="audio-label">SYNTH ACTIVO</span>
+      </div>
+    </div>
+
+    <!-- Top Quick Bar -->
+    <div class="header-actions">
+      <button class="btn-icon" id="btn-audio-toggle" title="Alternar Sonido Espacial (M)">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.08" id="sound-waves"></path>
+        </svg>
+      </button>
+
+      <button class="btn-icon" id="btn-mic-toggle" title="Reaccionar a Micrófono / Música">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+          <line x1="8" y1="23" x2="16" y2="23"></line>
+        </svg>
+      </button>
+
+      <button class="btn-icon" id="btn-zen-mode" title="Modo Zen Inmersivo (H o Espacio)">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+        </svg>
+      </button>
+
+      <button class="btn-icon" id="btn-snapshot" title="Capturar Starmap 4K">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+      </button>
+
+      <button class="btn-primary" id="btn-supernova" title="Detonar Supernova Cósmica (S)">
+        <span class="btn-sparkle">✦</span>
+        <span>SUPERNOVA</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Left Floating Tool Dock -->
+  <aside class="tool-dock glass-card" id="tool-dock">
+    <div class="dock-title">HERRAMIENTA CELESTE</div>
+    
+    <div class="tool-group">
+      <button class="tool-btn active" data-tool="brush" id="tool-brush" title="Pincel Estelar (Arrastra para crear corrientes de estrellas)">
+        <div class="tool-icon">✨</div>
+        <span>Estelas</span>
+      </button>
+
+      <button class="tool-btn" data-tool="blackhole" id="tool-blackhole" title="Agujero Negro (Singularidad gravitacional masiva con disco de acreción)">
+        <div class="tool-icon">🌌</div>
+        <span>Singularidad</span>
+      </button>
+
+      <button class="tool-btn" data-tool="pulsar" id="tool-pulsar" title="Púlsar Magnético (Emite ondas de choque sónicas y empuje tangencial)">
+        <div class="tool-icon">💫</div>
+        <span>Púlsar</span>
+      </button>
+
+      <button class="tool-btn" data-tool="star" id="tool-star" title="Estrella Radiante (Atracción kepleriana con corona luminosa)">
+        <div class="tool-icon">☀️</div>
+        <span>Estrella</span>
+      </button>
+
+      <button class="tool-btn" data-tool="vortex" id="tool-vortex" title="Vórtice Cósmico (Crea remolinos espirales galácticos)">
+        <div class="tool-icon">🌀</div>
+        <span>Vórtice</span>
+      </button>
+
+      <button class="tool-btn" data-tool="repulsor" id="tool-repulsor" title="Campo Repulsor (Escudo deflector de energía antigravitatoria)">
+        <div class="tool-icon">🛡️</div>
+        <span>Repulsor</span>
+      </button>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <div class="dock-title">ACCIONES RÁPIDAS</div>
+    <div class="quick-actions">
+      <button class="action-btn" id="btn-spawn-galaxy" title="Engendrar Galaxia Espiral (G)">
+        <span>🌌 Espiral</span>
+      </button>
+      <button class="action-btn" id="btn-spawn-collision" title="Colisión de 2 Galaxias">
+        <span>💥 Colisión</span>
+      </button>
+      <button class="action-btn" id="btn-invert-gravity" title="Invertir Campo Gravitatorio (I)">
+        <span>🔄 Antigravedad</span>
+      </button>
+      <button class="action-btn danger" id="btn-clear-space" title="Limpiar Cosmos (C)">
+        <span>🗑️ Purga</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Right Floating Controls Drawer -->
+  <aside class="control-panel glass-card" id="control-panel">
+    <div class="panel-header">
+      <div class="tab-triggers">
+        <button class="tab-btn active" data-tab="physics">Física</button>
+        <button class="tab-btn" data-tab="visuals">Visuales</button>
+        <button class="tab-btn" data-tab="synth">Sintetizador</button>
+        <button class="tab-btn" data-tab="presets">Presets</button>
+      </div>
+      <button class="btn-toggle-panel" id="btn-toggle-panel" title="Minimizar panel">◀</button>
+    </div>
+
+    <div class="panel-body">
+      <!-- TAB 1: Physics Parameters -->
+      <section class="tab-content active" id="tab-physics">
+        <div class="control-group">
+          <div class="control-label">
+            <span>Partículas Activas</span>
+            <span class="control-val" id="val-particle-count">3,500</span>
+          </div>
+          <input type="range" id="param-particle-count" min="800" max="8000" step="200" value="3500">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Constante Gravitacional (G)</span>
+            <span class="control-val" id="val-gravity">1.2x</span>
+          </div>
+          <input type="range" id="param-gravity" min="0" max="4.0" step="0.1" value="1.2">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Fricción / Viscosidad Espacial</span>
+            <span class="control-val" id="val-friction">0.992</span>
+          </div>
+          <input type="range" id="param-friction" min="0.950" max="0.999" step="0.001" value="0.992">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Turbulencia Cósmica</span>
+            <span class="control-val" id="val-turbulence">0.35</span>
+          </div>
+          <input type="range" id="param-turbulence" min="0" max="1.5" step="0.05" value="0.35">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Dilatación Temporal</span>
+            <span class="control-val" id="val-time-scale">1.0x</span>
+          </div>
+          <div class="time-warp-chips">
+            <button class="chip-btn" data-speed="0.2">0.2x Lento</button>
+            <button class="chip-btn active" data-speed="1.0">1.0x Real</button>
+            <button class="chip-btn" data-speed="2.5">2.5x Warp</button>
+          </div>
+        </div>
+
+        <div class="switch-group">
+          <span>Colisión entre Cuerpos</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="param-body-collision" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- TAB 2: Visuals & Aesthetics -->
+      <section class="tab-content" id="tab-visuals">
+        <div class="control-group">
+          <div class="control-label">
+            <span>Paleta Cromática Cósmica</span>
+          </div>
+          <div class="theme-grid">
+            <button class="theme-card active" data-theme="nebula">
+              <div class="theme-swatch nebula-swatch"></div>
+              <span>Nebulosa Cyan</span>
+            </button>
+            <button class="theme-card" data-theme="cyberpunk">
+              <div class="theme-swatch cyberpunk-swatch"></div>
+              <span>Cyberpunk Neon</span>
+            </button>
+            <button class="theme-card" data-theme="bioluminescent">
+              <div class="theme-swatch bio-swatch"></div>
+              <span>Abismo Bio</span>
+            </button>
+            <button class="theme-card" data-theme="starfire">
+              <div class="theme-swatch starfire-swatch"></div>
+              <span>Plasma Solar</span>
+            </button>
+            <button class="theme-card" data-theme="quantum">
+              <div class="theme-swatch quantum-swatch"></div>
+              <span>Prisma Cuántico</span>
+            </button>
+            <button class="theme-card" data-theme="monochrome">
+              <div class="theme-swatch mono-swatch"></div>
+              <span>Luz Estelar Pura</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Persistencia de Estela (Trails)</span>
+            <span class="control-val" id="val-trails">0.82</span>
+          </div>
+          <input type="range" id="param-trails" min="0.5" max="0.98" step="0.01" value="0.82">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Intensidad de Resplandor (Bloom)</span>
+            <span class="control-val" id="val-glow">1.4x</span>
+          </div>
+          <input type="range" id="param-glow" min="0.2" max="3.0" step="0.1" value="1.4">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Tamaño de Partícula</span>
+            <span class="control-val" id="val-particle-size">1.5px</span>
+          </div>
+          <input type="range" id="param-particle-size" min="0.8" max="4.0" step="0.2" value="1.5">
+        </div>
+
+        <div class="switch-group">
+          <span>Aberración Cromática</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="param-chromatic" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-group">
+          <span>Vectores de Velocidad</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="param-velocity-lines">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- TAB 3: Generative Synthesizer -->
+      <section class="tab-content" id="tab-synth">
+        <div class="control-group">
+          <div class="control-label">
+            <span>Volumen Maestro</span>
+            <span class="control-val" id="val-volume">75%</span>
+          </div>
+          <input type="range" id="param-volume" min="0" max="100" step="1" value="75">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Escala Armónica Musical</span>
+          </div>
+          <select id="param-scale" class="select-glass">
+            <option value="lydianCosmic" selected>Lydian Cósmico (Místico & Espacial)</option>
+            <option value="pentatonicMajor">Pentatónica Astral (Serena & Luminosa)</option>
+            <option value="dorianNebula">Dorian Nebulosa (Profunda & Futurista)</option>
+            <option value="zenInsen">Zen Insen Japonés (Meditativa & Flotante)</option>
+            <option value="deepSpaceDrone">Drones de Vacío Cuántico (Sub-Bass)</option>
+            <option value="chromaticChaos">Caos Armónico Cromático</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Reverberación Etérea (Espacio)</span>
+            <span class="control-val" id="val-reverb">80%</span>
+          </div>
+          <input type="range" id="param-reverb" min="10" max="100" step="2" value="80">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Arpegiador Procedural Autónomo</span>
+            <span class="control-val" id="val-arp-speed">120 BPM</span>
+          </div>
+          <input type="range" id="param-arp-speed" min="40" max="220" step="5" value="120">
+        </div>
+
+        <div class="switch-group">
+          <span>Resonancia por Gravedad y Velocidad</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="param-physics-sound" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-group">
+          <span>Drone Binaural de Fondo</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="param-binaural-drone" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- TAB 4: Presets & Scenarios -->
+      <section class="tab-content" id="tab-presets">
+        <div class="preset-list">
+          <button class="preset-item" data-preset="andromedaMilkyway">
+            <div class="preset-badge">SIMULACIÓN</div>
+            <h4>Colisión de Galaxias</h4>
+            <p>Dos núcleos espirales convergen creando brazos de marea gravitatorios.</p>
+          </button>
+
+          <button class="preset-item" data-preset="solarHarmonicon">
+            <div class="preset-badge">ARMONÍA</div>
+            <h4>Sistema Solar Armónico</h4>
+            <p>Estrella central con anillos de planetas en resonancia pentatónica.</p>
+          </button>
+
+          <button class="preset-item" data-preset="blackHoleAccretion">
+            <div class="preset-badge">EXTREMO</div>
+            <h4>Gargantúa & Disco de Acreción</h4>
+            <p>Singularidad supermasiva con chorros relativistas y vórtice de fotones.</p>
+          </button>
+
+          <button class="preset-item" data-preset="pulsarStorm">
+            <div class="preset-badge">ENERGÍA</div>
+            <h4>Tormenta de Púlsares Gemelos</h4>
+            <p>Ondas electromagnéticas cruzadas y aceleración de partículas sónica.</p>
+          </button>
+
+          <button class="preset-item" data-preset="zenMeditation">
+            <div class="preset-badge">ZEN</div>
+            <h4>Respiración Cósmica</h4>
+            <p>Partículas flotantes en armonía suave con drone binaural para meditación.</p>
+          </button>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Bottom Interactive Status Bar / HUD Info -->
+  <footer class="hud-footer glass-card" id="hud-footer">
+    <div class="footer-stats">
+      <div class="stat-item">
+        <span class="stat-label">FPS</span>
+        <span class="stat-val" id="stat-fps">60</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">CUERPOS CELESTES</span>
+        <span class="stat-val" id="stat-bodies">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">ENERGÍA CINÉTICA</span>
+        <span class="stat-val" id="stat-energy">420.5 kJ</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">ACORDE ACTUAL</span>
+        <span class="stat-val" id="stat-chord">F# Maj9 (Lydian)</span>
+      </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Hint -->
+    <div class="shortcuts-hint">
+      <span class="key-pill">Click & Drag</span> Crear / Impulsar &bull;
+      <span class="key-pill">Espacio</span> Pausa &bull;
+      <span class="key-pill">H</span> Modo Zen &bull;
+      <span class="key-pill">S</span> Supernova &bull;
+      <span class="key-pill">G</span> Galaxia &bull;
+      <span class="key-pill">M</span> Mute
+    </div>
+  </footer>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast-notification"></div>
+
+  <!-- Snapshot Modal -->
+  <div id="snapshot-modal" class="modal-backdrop hidden">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <h3>✦ STARMAP 4K CAPTURADO</h3>
+        <button class="btn-close-modal" id="btn-close-snapshot">✕</button>
+      </div>
+      <div class="modal-preview">
+        <img id="snapshot-img-preview" alt="Vista previa de captura estelar">
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btn-close-snapshot-2">Cerrar</button>
+        <button class="btn-primary" id="btn-download-snapshot">Descargar Fondo HD</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Welcome / Intro Overlay Modal -->
+  <div id="welcome-modal" class="modal-backdrop">
+    <div class="welcome-card glass-card">
+      <div class="welcome-header">
+        <div class="welcome-orb"></div>
+        <h2>BIENVENIDO A AETHERIA</h2>
+        <p class="welcome-tag">MULTIVERSO GENERATIVO AUDIO-VISUAL</p>
+      </div>
+      <div class="welcome-body">
+        <div class="feature-item">
+          <div class="f-icon">✨</div>
+          <div>
+            <strong>Física Gravitacional Viva:</strong>
+            <p>Manipula miles de estrellas, genera agujeros negros, púlsares y desata supernovas con colisiones hiperrealistas.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="f-icon">🎵</div>
+          <div>
+            <strong>Sintetizador Cósmico Espacial:</strong>
+            <p>Cada partícula, órbita e interacción genera acordes polifónicos y drones atmosféricos en tiempo real con Web Audio API.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="f-icon">🌌</div>
+          <div>
+            <strong>Interactividad Total:</strong>
+            <p>Arrastra para dibujar corrientes estelares, usa atajos de teclado y activa el modo Zen con <strong>[H]</strong> o <strong>[Espacio]</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="welcome-action">
+        <button class="btn-primary start-btn" id="btn-enter-universe">
+          <span class="btn-sparkle">✦</span>
+          <span>INICIAR EXPERIENCIA (CON AUDIO)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="audio.js"></script>
+  <script src="physics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
